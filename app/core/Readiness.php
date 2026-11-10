@@ -83,12 +83,24 @@ class Readiness
     /** Dies que falten per a la cursa, o null si no hi ha data. */
     public static function daysLeft(): ?int
     {
-        $date = (string) setting('event_date', '');
-        if ($date === '' || strtotime($date) === false) {
+        return self::daysUntil((string) setting('event_date', ''));
+    }
+
+    /**
+     * Quants dies falten per a una data (negatiu si ja ha passat), o null.
+     *
+     * Dies de calendari, no segons: comptant segons, un canvi d'hora pel mig
+     * (el de març treu una hora) deixava un dia de menys.
+     */
+    public static function daysUntil(string $date): ?int
+    {
+        $date = trim($date);
+        $event = $date !== '' && strtotime($date) !== false ? date_create(substr($date, 0, 10)) : false;
+        if ($event === false) {
             return null;
         }
 
-        return (int) floor((strtotime($date) - strtotime('today')) / 86400);
+        return (int) date_create('today')->diff($event)->format('%r%a');
     }
 
     /** Toca ensenyar el repàs? Només quan s'acosta i queda alguna cosa. */

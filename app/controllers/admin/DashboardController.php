@@ -18,8 +18,7 @@ class DashboardController extends Controller
     {
         Auth::requireLogin();
 
-        $eventDate = (string) setting('event_date', '');
-        $daysLeft = $eventDate !== '' ? (int) floor((strtotime($eventDate) - strtotime('today')) / 86400) : null;
+        $daysLeft = Readiness::daysLeft();
 
         $this->adminView('dashboard', [
             'title' => 'Tauler',

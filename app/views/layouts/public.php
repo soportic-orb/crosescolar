@@ -238,9 +238,9 @@ $navItems = \Cros\Models\Menu::visible();
         <a href="<?= e(url('/privacitat')) ?>">Privacitat</a> ·
         <?php $credits = trim((string) setting('credits_label', '')); ?>
         <?php if ($credits !== ''): ?>
-          <?php $creditsMail = trim((string) setting('credits_email', '')); ?>
-          <?php if ($creditsMail !== ''): ?>
-            Desenvolupat per <a href="mailto:<?= e($creditsMail) ?>"><?= e($credits) ?></a> ·
+          <?php $creditsUrl = trim((string) setting('credits_url', '')); ?>
+          <?php if (preg_match('#^https?://#i', $creditsUrl)): ?>
+            Desenvolupat per <a href="<?= e($creditsUrl) ?>" target="_blank" rel="noopener"><?= e($credits) ?></a> ·
           <?php else: ?>
             Desenvolupat per <?= e($credits) ?> ·
           <?php endif; ?>

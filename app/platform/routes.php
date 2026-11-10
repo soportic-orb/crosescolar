@@ -133,5 +133,12 @@ $router->get('/{page:condicions|privadesa|galetes}', [SiteController::class, 'le
 $router->get('/sitemap.xml', [SiteController::class, 'sitemap']);
 $router->get('/robots.txt', [SiteController::class, 'robots']);
 $router->get('/llms.txt', [SiteController::class, 'llms']);
+// El panell de superadministració no és aquí sinó a admin.<domini>; el /admin
+// és el dels webs de cada cursa. Qui l'escriu al domini principal hi va a parar.
+$toConsole = static function (): void {
+    redirect(\Cros\Platform\Platform::consoleUrl());
+};
+$router->get('/admin', $toConsole);
+$router->get('/admin/{resta:.+}', $toConsole);
 
 return $router;

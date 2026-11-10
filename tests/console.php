@@ -1714,6 +1714,14 @@ try {
     check('I esborrar', Contact::find($id) === null);
     check('Els textos de la pàgina es configuren per domini',
         str_contains($web('GET', '/configuracio/contact')['body'], 'name="contact_intro"'));
+    check('El peu de la plataforma enllaça a la web de Soportic',
+        str_contains($web('GET', '/', [], 'crosescolar.test')['body'], 'Desenvolupat per <a href="https://www.soportic.es" target="_blank" rel="noopener">Octavi Rodríguez</a>'));
+    $adminPublic = $web('GET', '/admin/', [], 'crosescolar.test');
+    check('El /admin del domini principal porta al panell de superadministració',
+        $adminPublic['status'] === 302 && str_contains($adminPublic['headers'], 'Location: https://admin.crosescolar.test'),
+        'estat ' . $adminPublic['status']);
+    check('També des d\'un altre domini i amb el camí sencer',
+        str_contains($web('GET', '/admin/acces', [], 'esportweb.test')['headers'], 'Location: https://admin.crosescolar.test'));
 
     echo "\n== Les webs públiques, per a cercadors i assistents d'IA ==\n";
     $ld = static function (string $html): array {

@@ -4,7 +4,7 @@
  * manifest remot per decidir si hi ha una versió nova disponible.
  */
 return [
-    'version' => '1.52.0',
-    'released' => '2026-10-13',
+    'version' => '1.53.0',
+    'released' => '2026-11-10',
     'min_php' => '8.0.0',
 ];

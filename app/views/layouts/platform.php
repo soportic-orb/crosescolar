@@ -154,7 +154,7 @@ $bigImage = trim((string) setting('platform_hero_image', '')) !== '';
     </div>
     <div class="footer-bottom">
       <span>© <?= date('Y') ?> <?= e($name) ?></span>
-      <span>Desenvolupat per <a href="mailto:octavi@soportic.es">Octavi Rodríguez</a></span>
+      <span>Desenvolupat per <a href="https://www.soportic.es" target="_blank" rel="noopener">Octavi Rodríguez</a></span>
     </div>
   </div>
 </footer>

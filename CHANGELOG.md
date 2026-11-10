@@ -3,6 +3,21 @@
 El format segueix [Keep a Changelog](https://keepachangelog.com/ca/1.1.0/)
 i el versionatge semàntic.
 
+## [1.53.0] — 2026-11-10
+
+### Canviat
+- **«Desenvolupat per Octavi Rodríguez»**, al peu de totes les pàgines de la
+  plataforma i dels webs de les curses, enllaça a https://www.soportic.es (en
+  una pestanya nova) en lloc d'obrir un correu. Als webs de les curses, el camp
+  de Legal és ara «Web de qui ha fet el web».
+- `esportweb.cat/admin` (i qualsevol camí a sota) porta al panell de
+  superadministració, que és a `admin.<domini>`, en lloc de donar un 404.
+
+### Corregit
+- Els dies que falten per a la cursa (tauler del web, repàs de la preparació i
+  llista de curses de la portada) en comptaven un de menys quan hi havia un
+  canvi d'hora pel mig.
+
 ## [1.52.0] — 2026-10-13
 
 ### Corregit

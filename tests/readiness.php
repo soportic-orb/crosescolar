@@ -79,6 +79,11 @@ try {
     Settings::set('event_date', date('Y-m-d', strtotime('+200 days')));
     check('Amb la cursa lluny, tampoc', !Readiness::due());
     check('Però els dies sí', Readiness::daysLeft() === 200);
+    // Amb un canvi d'hora pel mig (el de març treu una hora), també: són dies de calendari.
+    $dies = (int) date_create('today')->diff(date_create(date('Y') + 1 . '-04-15'))->format('%a');
+    check('Encara que hi hagi un canvi d\'hora pel mig', Readiness::daysUntil(date('Y') + 1 . '-04-15') === $dies,
+        (string) Readiness::daysUntil(date('Y') + 1 . '-04-15') . ' en lloc de ' . $dies);
+    check('Una data que ja ha passat dona dies negatius', Readiness::daysUntil(date('Y-m-d', strtotime('-3 days'))) === -3);
 
     Settings::set('event_date', date('Y-m-d', strtotime('+10 days')));
     Settings::set('coming_soon', '1');

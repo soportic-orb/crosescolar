@@ -62,7 +62,7 @@ $heroOverlay = max(0, min(95, (int) setting('platform_hero_overlay', '72'))) / 1
           $host = \Cros\Platform\Instance::host($cros);
           $hero = \Cros\Platform\Instance::heroUrl($cros);
           $date = (string) ($cros['event_date'] ?? '');
-          $days = $date !== '' ? (int) floor((strtotime($date) - strtotime('today')) / 86400) : null;
+          $days = \Cros\Core\Readiness::daysUntil($date);
           $state = $days === null ? 'Data per confirmar'
               : ($days < 0 ? 'Cursa passada' : ($days === 0 ? 'És avui!' : ($days <= 30 ? 'Falten ' . $days . ' dies' : 'Inscripcions obertes')));
           ?>

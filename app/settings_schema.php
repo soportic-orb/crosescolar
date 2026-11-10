@@ -459,8 +459,8 @@ return [
                 'help' => 'Admet els mateixos marcadors que l\'avís legal. És un text de partida redactat segons el que recull aquest web: reviseu-lo i adapteu-lo a com treballeu, i si activeu el pagament en línia o afegiu serveis externs, actualitzeu-lo.'],
             'credits_label' => ['label' => 'Desenvolupat per', 'type' => 'text', 'default' => 'Octavi Rodríguez',
                 'help' => 'Surt al peu de pàgina, al costat de l\'avís legal. Deixeu-ho buit per no mostrar-hi res.'],
-            'credits_email' => ['label' => 'Correu de qui ha fet el web', 'type' => 'email', 'default' => 'octavi@soportic.es',
-                'help' => 'Si n\'hi poseu un, el nom del peu hi enllaça.'],
+            'credits_url' => ['label' => 'Web de qui ha fet el web', 'type' => 'url', 'default' => 'https://www.soportic.es',
+                'help' => 'Si n\'hi poseu una, el nom del peu hi enllaça (s\'obre en una pestanya nova).'],
         ],
     ],
 
