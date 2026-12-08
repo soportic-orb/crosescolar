@@ -3,6 +3,10 @@
 Guia completa per posar en marxa el web del Cros Escolar La Granada en un VPS
 compartit amb CloudPanel (nginx + PHP-FPM).
 
+> Això és per a **un sol web** de cursa. Per a la plataforma sencera (la pàgina
+> pública, el panell de superadministració i tots els webs de les curses), i per
+> portar-la-hi des d'un altre servidor, vegeu [cloudpanel.md](cloudpanel.md).
+
 ## 1. Crear el lloc
 
 1. A CloudPanel: **Sites → Add Site → Create a PHP Site**.

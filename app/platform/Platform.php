@@ -176,6 +176,18 @@ class Platform
         }
     }
 
+    /**
+     * La plataforma viu en un servidor amb CloudPanel?
+     *
+     * Ho deixa escrit l'instal·lador (o el trasllat) a tenants/platform.php.
+     * Allà l'nginx i els certificats els porta CloudPanel, i les ordres que es
+     * donen per arreglar-los són unes altres.
+     */
+    public static function cloudPanel(?string $root = null): bool
+    {
+        return (string) (Tenancy::settings($root ?? CROS_ROOT)['server'] ?? '') === 'cloudpanel';
+    }
+
     /** On arriben els avisos de la plataforma. */
     public static function notifyEmail(?string $root = null): string
     {

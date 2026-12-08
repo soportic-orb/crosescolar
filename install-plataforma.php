@@ -84,18 +84,27 @@ $data = [
 ];
 
 /** La configuració tal com quedarà, a partir del formulari. */
-function setup_values(array $data): array
+function setup_values(array $data, array $hints = []): array
 {
+    // El sòcol de la base de dades, si l'instal·lador l'ha trobat (a CloudPanel
+    // hi és sempre). Només val per a «localhost»: si s'hi escriu un altre
+    // servidor, es va per xarxa.
+    $local = in_array($data['db_host'], ['localhost', ''], true);
+    $socket = $local ? (string) ($hints['db']['socket'] ?? '') : '';
+
     return [
         'name' => $data['name'],
+        'server' => (string) ($hints['servidor'] ?? ''),
         'domains' => Setup::domains($data['domains']),
         'console' => $data['console'],
         'db' => [
             'host' => $data['db_host'], 'port' => (int) $data['db_port'], 'name' => $data['db_name'],
-            'user' => $data['db_user'], 'pass' => $data['db_pass'], 'socket' => '',
+            'user' => $data['db_user'], 'pass' => $data['db_pass'], 'socket' => $socket,
         ],
         'provision' => [
             'db_host' => $data['db_host'], 'db_port' => (int) $data['db_port'],
+            'db_socket' => $local ? (string) ($hints['provision']['db_socket'] ?? $socket) : '',
+            'tenant_from' => (string) ($hints['provision']['tenant_from'] ?? 'localhost'),
             'admin_user' => $data['admin_user'], 'admin_pass' => $data['admin_pass'],
             'db_prefix' => $data['db_prefix'],
         ],
@@ -130,7 +139,7 @@ if (!$done && $allowed && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             $step = 3;
         }
     } elseif ($step === 3) {
-        $values = setup_values($data);
+        $values = setup_values($data, $hints);
         $db = Setup::testDb($values['db']);
         if (!$db['ok']) {
             $errors[] = 'Base de dades de la plataforma: ' . $db['error'];
@@ -157,7 +166,7 @@ if (!$done && $allowed && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             $errors[] = 'Amb SMTP cal indicar el servidor de correu.';
         }
         if (!$errors && ($_POST['provar'] ?? '') === '1') {
-            $mail = setup_values($data)['mail'];
+            $mail = setup_values($data, $hints)['mail'];
             Settings::prime([
                 'site_name' => $data['name'],
                 'mail_from_name' => $mail['from_name'],
@@ -197,7 +206,7 @@ if (!$done && $allowed && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     } elseif ($step === 6 && ($_POST['instalar'] ?? '') === '1') {
         // Tot en un: escriure la configuració, crear les taules i el compte.
         try {
-            $values = setup_values($data);
+            $values = setup_values($data, $hints);
             setup_log('Comença la instal·lació', ['dominis' => $values['domains']]);
 
             Setup::save($values, $root);

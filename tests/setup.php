@@ -68,6 +68,23 @@ check('El panell, al subdomini que s\'ha dit', ($parsed['console'] ?? []) === ['
 check('Les dades de les bases de dades hi són',
     ($parsed['db']['name'] ?? '') === 'p' && ($parsed['provision']['admin_user'] ?? '') === 'a');
 
+$cloudpanel = eval('?>' . Setup::render([
+    'name' => 'EsportWeb',
+    'server' => 'cloudpanel',
+    'domains' => ['esportweb.cat'],
+    'console' => 'admin',
+    'db' => ['host' => 'localhost', 'port' => 3306, 'name' => 'p', 'user' => 'u', 'pass' => 'x', 'socket' => '/run/mysqld/mysqld.sock'],
+    'provision' => ['db_host' => 'localhost', 'db_socket' => '/run/mysqld/mysqld.sock', 'tenant_from' => 'localhost',
+        'admin_user' => 'a', 'admin_pass' => 'b', 'db_prefix' => 'cros_'],
+    'mail' => [],
+]));
+check('A CloudPanel es diu on viu la plataforma', ($cloudpanel['server'] ?? '') === 'cloudpanel');
+check('I es fa servir el sòcol de la base de dades, també per als webs nous',
+    ($cloudpanel['db']['socket'] ?? '') === '/run/mysqld/mysqld.sock'
+    && ($cloudpanel['provision']['db_socket'] ?? '') === '/run/mysqld/mysqld.sock'
+    && ($cloudpanel['provision']['tenant_from'] ?? '') === 'localhost');
+check('Un servidor muntat a mà no diu res de CloudPanel', ($parsed['server'] ?? null) === '');
+
 /* Un servidor com el que deixa l'script ------------------------------------- */
 $site = sys_get_temp_dir() . '/cros-assistent-' . bin2hex(random_bytes(3));
 @mkdir($site . '/tenants', 0775, true);
@@ -83,6 +100,7 @@ copy($root . '/install-plataforma.php', $site . '/install-plataforma.php');
 $token = bin2hex(random_bytes(24));
 file_put_contents($site . '/storage/' . Setup::TOKEN, $token);
 file_put_contents($site . '/' . Setup::HINTS, json_encode([
+    'servidor' => 'cloudpanel',
     'arrel' => $site,
     'php' => PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION,
     'dominis' => ['crosescolar.test', 'crosescolar.example'],
@@ -226,6 +244,8 @@ try {
     check('Amb el domini principal',
         str_contains((string) @file_get_contents($site . '/tenants/platform.php'), "'base_domain' => 'crosescolar.test'"));
     check('I sense que la puguin llegir els altres', (fileperms($site . '/tenants/platform.php') & 0o007) === 0);
+    check('I diu que és a CloudPanel, si ho diu l\'instal·lador',
+        str_contains((string) @file_get_contents($site . '/tenants/platform.php'), "'server' => 'cloudpanel'"));
 
     $tables = array_column($pdo->query('SHOW TABLES')->fetchAll(PDO::FETCH_NUM), 0);
     check('Es creen les taules de la plataforma',

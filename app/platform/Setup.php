@@ -160,11 +160,14 @@ class Setup
     {
         $name = 'cros_prova_' . bin2hex(random_bytes(4));
         try {
-            $dsn = sprintf(
-                'mysql:host=%s;port=%d;charset=utf8mb4',
-                (string) ($provision['db_host'] ?? 'localhost'),
-                (int) ($provision['db_port'] ?? 3306)
-            );
+            $socket = (string) ($provision['db_socket'] ?? '');
+            $dsn = $socket !== ''
+                ? 'mysql:unix_socket=' . $socket . ';charset=utf8mb4'
+                : sprintf(
+                    'mysql:host=%s;port=%d;charset=utf8mb4',
+                    (string) ($provision['db_host'] ?? 'localhost'),
+                    (int) ($provision['db_port'] ?? 3306)
+                );
             $pdo = new PDO($dsn, (string) ($provision['admin_user'] ?? ''), (string) ($provision['admin_pass'] ?? ''), [
                 PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
                 PDO::ATTR_TIMEOUT => 8,
@@ -206,6 +209,9 @@ class Setup
         $domains = array_values((array) ($values['domains'] ?? []));
         $config = [
             'name' => (string) ($values['name'] ?? 'EsportWeb'),
+            // On viu: 'cloudpanel' o res (un servidor muntat a mà). Canvia
+            // l'ordre que es dona per al certificat.
+            'server' => (string) ($values['server'] ?? ''),
             'base_domain' => (string) array_shift($domains),
             'domains' => $domains,
             'console' => [(string) ($values['console'] ?? 'admin')],
@@ -222,11 +228,11 @@ class Setup
             'provision' => [
                 'db_host' => (string) ($values['provision']['db_host'] ?? 'localhost'),
                 'db_port' => (int) ($values['provision']['db_port'] ?? 3306),
-                'db_socket' => '',
+                'db_socket' => (string) ($values['provision']['db_socket'] ?? ''),
                 'admin_user' => (string) ($values['provision']['admin_user'] ?? ''),
                 'admin_pass' => (string) ($values['provision']['admin_pass'] ?? ''),
                 'db_prefix' => (string) ($values['provision']['db_prefix'] ?? 'cros_'),
-                'tenant_from' => 'localhost',
+                'tenant_from' => (string) ($values['provision']['tenant_from'] ?? 'localhost') ?: 'localhost',
                 'tenant_host' => (string) ($values['provision']['db_host'] ?? 'localhost'),
             ],
             'monitor' => ['web' => true, 'proxy' => ''],

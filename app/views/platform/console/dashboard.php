@@ -157,8 +157,8 @@ $certAvis = ($certificate['checked_at'] ?? '') !== ''
       <?= empty($backupRun)
           ? 'La feina de les còpies no ha passat mai:'
           : 'La feina de les còpies no passa des del ' . e(dt((string) $backupRun)) . ':' ?>
-      el cron de <code>www-data</code> ha de fer <code>php tools/platform.php copies</code> cada nit
-      (<code>crontab -u www-data -l</code> per mirar-ho).
+      el cron del servidor ha de fer <code>php tools/platform.php copies</code> cada nit.
+      Per posar-hi totes les feines, com a root: <code><?= e(\Cros\Platform\Mailout::cronCommand()) ?></code>.
     <?php endif; ?>
   </div>
 <?php endif; ?>

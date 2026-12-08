@@ -5,6 +5,6 @@
  */
 return [
     'version' => '1.53.0',
-    'released' => '2026-11-10',
+    'released' => '2026-12-08',
     'min_php' => '8.0.0',
 ];

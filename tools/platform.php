@@ -229,12 +229,11 @@ switch ($command) {
             echo "\nAquest servidor no té certbot: el certificat no es pot renovar sol.\n";
         } elseif ($renovacio['quan'] === '') {
             echo "\nEncara no s'ha engegat mai la renovació automàtica.\n";
-            echo "Hauria de ser al cron de root:\n";
-            echo "  17 4 * * *   " . $root . "/tools/renovar-certificat.sh " . $root . "\n";
+            echo "La posa al cron, com a root:  sudo bash " . $root . "/tools/instalar-cron.sh\n";
         }
         echo "\nPer renovar-lo o ampliar-lo a mà, com a root:\n  "
             . Certificate::command($root, Certificate::looksWildcard($cert['names'])) . "\n";
-        if (Certificate::looksWildcard($cert['names'])) {
+        if (Certificate::looksWildcard($cert['names']) && !Platform::cloudPanel($root)) {
             echo "\nEl nom del certificat el dona «certbot certificates»: és el de la\n";
             echo "carpeta de /etc/letsencrypt/live/ on apunta l'nginx. Cal posar-l'hi\n";
             echo "perquè substitueixi el que ja hi ha i no en creï un al costat.\n";

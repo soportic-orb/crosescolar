@@ -79,7 +79,7 @@ $accio = url('/configuracio/' . $groupKey, $perSite ? ['domini' => $domain] : []
       <p class="text-soft" style="margin:0 0 1rem">
         Els dominis i les bases de dades són al fitxer <code>tenants/platform.php</code> del
         servidor: han de funcionar abans que hi hagi res a punt, i canviar-los vol dir tocar
-        també l'nginx i el certificat.
+        també el vhost (a CloudPanel, el del web) i el certificat.
       </p>
       <table class="admin-table">
         <tbody>

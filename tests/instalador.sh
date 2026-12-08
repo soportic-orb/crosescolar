@@ -93,8 +93,79 @@ for FEINA in enviaments vigilar copies repassar purgar; do
 done
 echo "$FEINES" | grep -q '^\*/5 .*enviaments'
 check "Els enviaments, cada cinc minuts" "$?"
-echo "$FEINES" | grep -q "renovar-certificat.sh /var/www/prova"
-check "I la renovació del certificat, al cron de root" "$?"
+echo "$FEINES" | grep -q "/usr/local/sbin/esportweb-renovar-certificat /var/www/prova"
+check "I la renovació del certificat, al cron de root i amb una còpia de root" "$?"
+echo "$FEINES" | grep -q "tools/renovar-certificat"
+[ "$?" != "0" ]
+check "Root no executa cap fitxer de tools/, que és del web" "$?"
+
+# A CloudPanel les feines van a /etc/cron.d, amb l'usuari del web i el PHP
+# de la seva versió: CloudPanel reescriu el crontab de l'usuari sencer.
+FEINES_D="$(CROS_CONF_CLOUDPANEL=/dev/null bash "$CRONSH" --assaig --cron-d --usuari esportweb --php /usr/bin/php8.3 /home/esportweb/htdocs/esportweb.cat 2>&1)"
+echo "$FEINES_D" | grep -q '^\*/5 \* \* \* \*  esportweb cd /home/esportweb/htdocs/esportweb.cat && /usr/bin/php8.3 tools/platform.php enviaments'
+check "Amb --cron-d, cada feina porta l'usuari del web i el seu PHP" "$?" "$FEINES_D"
+echo "$FEINES_D" | grep -q '^17 4 \* \* \*   root /usr/local/sbin/esportweb-renovar-certificat '
+check "I la del certificat, com a root" "$?"
+echo "$FEINES_D" | grep -q '^PATH='
+check "Amb el PATH posat, que el cron.d no en dona" "$?"
+
+# --- CloudPanel ---------------------------------------------------------------
+echo
+echo "== CloudPanel =="
+DIR_TOOLS="$(dirname "$SCRIPT")"
+for G in instalar-cloudpanel.sh certificat-cloudpanel.sh traslladar.sh; do
+    bash -n "$DIR_TOOLS/$G" >/dev/null 2>&1
+    check "$G té la sintaxi correcta" "$?"
+done
+
+VHOST="$TEMP/vhost.conf"
+PLA="$(CROS_HOMES=/home CROS_VHOST_SORTIDA="$VHOST" bash "$DIR_TOOLS/instalar-cloudpanel.sh" --assaig \
+    --dominis esportweb.cat,crosescolar.cat --usuari esportweb 2>&1)"
+check "L'assaig de l'instal·lador de CloudPanel acaba bé" "$?" "$(echo "$PLA" | tail -3)"
+echo "$PLA" | grep -q "clpctl site:add:php --domainName=esportweb.cat --phpVersion=8.3 --vhostTemplate='Generic' --siteUser=esportweb"
+check "Crearia el web a CloudPanel amb clpctl" "$?"
+grep -q 'server_name esportweb.cat \*.esportweb.cat crosescolar.cat \*.crosescolar.cat;' "$VHOST"
+check "El vhost atén els dos dominis i tots els seus subdominis" "$?"
+grep -q 'set $cros_uploads /home/esportweb/htdocs/esportweb.cat/tenants/$1/uploads;' "$VHOST"
+check "Les pujades de cada cros, de la seva carpeta" "$?"
+grep -q '(esportweb\\.cat|crosescolar\\.cat)' "$VHOST"
+check "Amb els dominis ben escapats a l'expressió" "$?" "$(grep -n 'cros_uploads' "$VHOST" | head -2)"
+grep -q 'fastcgi_pass 127.0.0.1:{{php_fpm_port}};' "$VHOST" && grep -q '{{ssl_certificate}}' "$VHOST" && grep -q '{{root}}' "$VHOST"
+check "Deixa a CloudPanel el PHP, el certificat i la carpeta ({{…}})" "$?"
+grep -qE '^\s*map ' "$VHOST"
+[ "$?" != "0" ]
+check "Sense «map», que hauria d'anar fora del server" "$?"
+for C in app storage tenants tools docs; do
+    grep -q "location ^~ /$C/ *{ deny all; return 404; }" "$VHOST"
+    check "Tanca /$C/" "$?"
+done
+grep -q '@[A-Z]*@' "$VHOST"
+[ "$?" != "0" ]
+check "No hi queda cap marcador sense omplir" "$?"
+echo "$PLA" | grep -q "esportweb cd /home/esportweb/htdocs/esportweb.cat && /usr/bin/php8.3 tools/platform.php enviaments"
+check "Les feines, amb el PHP de la versió del web" "$?"
+
+CERT="$(CROS_CONF_CLOUDPANEL=/dev/null bash "$DIR_TOOLS/certificat-cloudpanel.sh" --assaig esportweb.cat crosescolar.cat 2>&1 || true)"
+echo "$CERT" | grep -q -- "--dns-cloudflare " && echo "$CERT" | grep -q -- "-d esportweb.cat -d \*.esportweb.cat -d crosescolar.cat -d \*.crosescolar.cat"
+check "El certificat és de comodí, per DNS de Cloudflare i amb tots els dominis" "$?" "$CERT"
+echo "$CERT" | grep -q -- "--deploy-hook /usr/local/sbin/esportweb-certificat --posa"
+check "I en renovar-se es torna a posar sol al CloudPanel" "$?"
+CONF_PROVA="$TEMP/cloudpanel.conf"
+printf 'SITE=esportweb.cat\nDOMINIS=esportweb.cat,crosescolar.cat\n' > "$CONF_PROVA"
+POSA="$(CROS_CONF_CLOUDPANEL="$CONF_PROVA" bash "$DIR_TOOLS/certificat-cloudpanel.sh" --assaig 2>&1)"
+echo "$POSA" | grep -q "clpctl site:install:certificate --domainName=esportweb.cat --privateKey=/etc/letsencrypt/live/esportweb/privkey.pem"
+check "Sense dominis, fa servir els de la instal·lació i el posa al web amb clpctl" "$?" "$POSA"
+bash "$DIR_TOOLS/certificat-cloudpanel.sh" --assaig 'no val' >/dev/null 2>&1
+[ "$?" != "0" ]
+check "Un domini mal escrit atura el guió del certificat" "$?"
+
+mkdir -p "$TEMP/vell/tenants"
+echo '<?php return [];' > "$TEMP/vell/tenants/platform.php"
+bash "$DIR_TOOLS/traslladar.sh" --assaig "$TEMP/vell" | grep -q "base de dades de la plataforma i la de cada cros"
+check "L'assaig del trasllat diu què s'emportarà" "$?"
+bash "$DIR_TOOLS/traslladar.sh" --assaig "$TEMP" >/dev/null 2>&1
+[ "$?" != "0" ]
+check "Sense plataforma configurada, el trasllat no fa res" "$?"
 
 grep -q 'tools/instalar-cron.sh' "$SCRIPT"
 check "L'instal·lador posa les feines amb aquest mateix guió" "$?"

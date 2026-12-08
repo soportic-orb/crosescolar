@@ -3,9 +3,41 @@
 El format segueix [Keep a Changelog](https://keepachangelog.com/ca/1.1.0/)
 i el versionatge semàntic.
 
-## [1.53.0] — 2026-11-10
+## [1.53.0] — 2026-12-08
+
+### Afegit
+- **La plataforma es pot instal·lar en un servidor amb CloudPanel**, i portar-hi
+  des del servidor d'ara. Guia pas a pas a `docs/cloudpanel.md`.
+  - `tools/instalar-cloudpanel.sh`: crea el web a CloudPanel (o fa servir el que
+    hi hagi), hi copia el codi, prepara les bases de dades amb les credencials de
+    CloudPanel, deixa els permisos com els seus, posa les feines automàtiques i
+    escriu el vhost per enganxar-lo a CloudPanel. Amb `--trasllat` porta tot el
+    que hi havia en un altre servidor.
+  - `tools/traslladar.sh`: al servidor d'ara, fa un sol paquet amb la base de
+    dades de la plataforma i la de cada cros, i les carpetes `tenants/`,
+    `uploads/` i `storage/`.
+  - El vhost atén tots els dominis i els seus subdominis des d'un sol web de
+    CloudPanel, i cada cros troba els seus fitxers pujats.
+  - `esportweb-certificat` demana el certificat de comodí per DNS de Cloudflare
+    i l'instal·la al web de CloudPanel; es renova sol. Al tauler, l'ordre per
+    renovar o ampliar el certificat és aquesta, i no `certbot --nginx`, que
+    trencaria la configuració de CloudPanel.
+- `tools/instalar-cron.sh --php` (el PHP que fa les feines) i `--cron-d` (les
+  feines a `/etc/cron.d/esportweb`, que és on van sempre a CloudPanel: el
+  crontab de l'usuari, CloudPanel el reescriu sencer).
+
+### Seguretat
+- La renovació del certificat, que corre com a root, ja no executa el guió de
+  `tools/` (que el web pot reescriure en actualitzar-se) sinó una còpia de root a
+  `/usr/local/sbin`, i desa el seu estat sense seguir enllaços que s'hi hagin
+  pogut deixar. Torneu a executar `sudo bash tools/instalar-cron.sh` en els
+  servidors que ja funcionen perquè el cron passi a la còpia de root.
 
 ### Canviat
+- L'assistent d'instal·lació de la plataforma fa servir el sòcol de la base de
+  dades que ha trobat l'instal·lador, també per als webs nous.
+- Els avisos del panell ja no parlen de `www-data`: el cron i l'usuari del web
+  depenen del servidor.
 - **«Desenvolupat per Octavi Rodríguez»**, al peu de totes les pàgines de la
   plataforma i dels webs de les curses, enllaça a https://www.soportic.es (en
   una pestanya nova) en lloc d'obrir un correu. Als webs de les curses, el camp

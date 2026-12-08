@@ -224,6 +224,11 @@ class Certificate
     public static function command(?string $root = null, bool $wildcard = false): string
     {
         $root = $root ?? CROS_ROOT;
+        // A CloudPanel, «certbot --nginx» li tocaria la configuració que porta
+        // ell. El comodí el demana i l'hi posa tools/certificat-cloudpanel.sh.
+        if (Platform::cloudPanel($root)) {
+            return 'sudo esportweb-certificat ' . implode(' ', Tenancy::domains($root));
+        }
         if ($wildcard) {
             $noms = '';
             foreach (Tenancy::domains($root) as $domain) {

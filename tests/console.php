@@ -968,6 +968,17 @@ try {
         $comodi);
     check('I demana el nom del certificat, que no s\'endevina',
         str_contains($comodi, '--cert-name EL-NOM-DEL-CERTIFICAT'), $comodi);
+    // A CloudPanel, res de «certbot --nginx»: li trencaria la configuració.
+    $clp = sys_get_temp_dir() . '/cros-clp-' . bin2hex(random_bytes(3));
+    @mkdir($clp . '/tenants', 0775, true);
+    file_put_contents($clp . '/tenants/platform.php', "<?php return ['server' => 'cloudpanel', 'base_domain' => 'esportweb.test', 'domains' => ['crosescolar.test']];");
+    $ordreClp = Certificate::command($clp, true);
+    check('A CloudPanel, l\'ordre és la del comodí de CloudPanel, amb tots els dominis',
+        $ordreClp === 'sudo esportweb-certificat esportweb.test crosescolar.test', $ordreClp);
+    check('I sense «certbot --nginx» encara que no sigui de comodí', !str_contains(Certificate::command($clp), 'nginx'));
+    @unlink($clp . '/tenants/platform.php');
+    @rmdir($clp . '/tenants');
+    @rmdir($clp);
 
     // Un servidor TLS de mentida per llegir-ne el certificat de debò.
     $certDir = $site . '/storage/tmp';

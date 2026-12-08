@@ -1,5 +1,7 @@
 # Muntar la plataforma en un VPS nou
 
+> En un servidor amb **CloudPanel**, no feu res d'això: vegeu [cloudpanel.md](cloudpanel.md).
+
 Guia completa per deixar EsportWeb en marxa a `esportweb.cat` (i
 `crosescolar.cat`) en un VPS acabat de crear, i per portar-hi el cros de La
 Granada que ara funciona pel seu compte.
