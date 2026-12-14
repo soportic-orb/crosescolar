@@ -59,7 +59,7 @@
         </div>
         <div class="field"><label for="category_id">Categoria</label>
           <select id="category_id" name="category_id">
-            <option value="">Sense assignar</option>
+            <option value=""><?= empty($row['id']) ? 'Segons l\'any de naixement' : 'Sense assignar' ?></option>
             <?php foreach ($categories as $category): ?>
               <option value="<?= (int) $category['id'] ?>" <?= (int) ($row['category_id'] ?? 0) === (int) $category['id'] ? 'selected' : '' ?>><?= e($category['name']) ?></option>
             <?php endforeach; ?>

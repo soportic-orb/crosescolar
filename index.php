@@ -68,6 +68,12 @@ switch ($instance['mode']) {
         ], 'layouts/minimal');
         exit;
 
+    case 'guide':
+        // La guia d'ús: una sola, al domini principal, i sense base de dades.
+        $crosCanonical($instance['slug'] . '.' . Tenancy::primary(__DIR__));
+        \Cros\Platform\Guide::serve(Router::currentPath());
+        exit;
+
     case 'platform':
     case 'console':
         // El panell de superadministració és un i viu al domini principal.

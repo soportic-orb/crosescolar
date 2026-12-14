@@ -3,9 +3,24 @@
 El format segueix [Keep a Changelog](https://keepachangelog.com/ca/1.1.0/)
 i el versionatge semàntic.
 
-## [1.53.0] — 2026-12-08
+## [1.53.0] — 2026-12-14
 
 ### Afegit
+- **Guia d'ús a `guia.esportweb.cat`**, per a qui organitza una cursa: com es
+  crea el web, com es prepara (dades, categories, inscripcions, dorsals,
+  cobraments, correus), què es fa el dia de la cursa (inscripcions a la taula,
+  arribades, resultats, llistats per imprimir, punt de recàrrega) i després.
+  Disset capítols amb captures de pantalla, cercador, índex de cada pàgina,
+  versió sencera per imprimir o desar en PDF, mode fosc i adaptada al mòbil.
+  - La serveix la mateixa plataforma al subdomini `guia` del domini principal
+    (des dels altres dominis hi porta): no cal cap servidor, DNS ni
+    certificat a part, i no toca la base de dades.
+  - S'hi arriba des del menú del panell de cada web (**Guia d'ús**), del peu
+    de les pàgines de la plataforma i de la pàgina «Ja teniu el vostre web».
+  - `guia` i `guide` passen a ser subdominis reservats.
+- Una inscripció nova feta des del panell sense categoria la rep segons l'any
+  de naixement, com les del web. Abans quedava «Sense assignar» i, el dia de la
+  cursa, el corredor no sortia a cap classificació.
 - **La plataforma es pot instal·lar en un servidor amb CloudPanel**, i portar-hi
   des del servidor d'ara. Guia pas a pas a `docs/cloudpanel.md`.
   - `tools/instalar-cloudpanel.sh`: crea el web a CloudPanel (o fa servir el que

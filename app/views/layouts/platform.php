@@ -134,6 +134,7 @@ $bigImage = trim((string) setting('platform_hero_image', '')) !== '';
           <?php if ($funcionalitats): ?><li><a href="<?= e(url('/funcionalitats')) ?>">Funcionalitats</a></li><?php endif; ?>
           <li><a href="<?= e(url('/')) ?>#com-va">Com funciona</a></li>
           <li><a href="<?= e(url('/')) ?>#formulari"><?= e($crida) ?></a></li>
+          <?php if (($guia = \Cros\Platform\Guide::url()) !== ''): ?><li><a href="<?= e($guia) ?>">Guia d'ús</a></li><?php endif; ?>
         </ul>
       </div>
       <div>

@@ -277,6 +277,11 @@ $manualId = (int) ($m[1] ?? 0);
 check('Es pot inscriure algú des del panell', $manual['status'] === 302 && $manualId > 0, $manual['headers']);
 
 $fitxa = req('GET', $base . '/admin/inscripcions/' . $manualId);
+preg_match('#<select id="category_id" name="category_id">.*?<option value="(\d+)"[^>]*selected>([^<]*)<#s', $fitxa['body'], $cat);
+check('Sense categoria triada, la rep segons l\'any de naixement, com al web',
+    (int) ($cat[1] ?? 0) > 0, 'cap categoria triada');
+check('I el formulari d\'una inscripció nova ho explica',
+    str_contains($newForm['body'], 'Segons l\'any de naixement'));
 check('El panell li assigna el dorsal següent',
     preg_match('#name="bib_number" value="' . $expected . '"#', $fitxa['body']) === 1,
     'esperat ' . $expected);

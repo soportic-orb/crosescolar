@@ -2,6 +2,9 @@
 
 Guia pràctica per a l'equip de l'AFA. Accés: `https://cros.afalagranada.cat/admin`
 
+> Els webs de la plataforma tenen la guia d'ús pública a **https://guia.esportweb.cat**,
+> amb captures i el dia de la cursa explicat pas a pas. S'hi arriba des del menú del panell.
+
 El menú lateral es pot plegar amb **Redueix el menú** (a baix de tot) o amb **Ctrl+B**:
 queda estret, només amb les icones, i passant-hi per sobre surt el nom de cada apartat.
 El panell ho recorda la propera vegada.

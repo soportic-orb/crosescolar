@@ -184,6 +184,11 @@ l'ordre que el torna a posar al CloudPanel. Si algun dia s'afegeix un domini a
 la plataforma, torneu-lo a executar amb tots els dominis: és l'ordre que dona el
 tauler del panell quan un web no queda cobert.
 
+## La guia d'ús
+
+`guia.esportweb.cat` la serveix la mateixa plataforma: el comodí del DNS, el del
+certificat i el `server_name` del vhost ja la cobreixen, i no cal fer-hi res.
+
 ## Les feines automàtiques
 
 Són a `/etc/cron.d/esportweb`, com a usuari del web i amb el PHP de la seva

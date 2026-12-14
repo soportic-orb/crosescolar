@@ -20,7 +20,7 @@ final class Tenancy
         'www', 'admin', 'api', 'app', 'panel', 'panell', 'plataforma', 'platform',
         'mail', 'correu', 'webmail', 'smtp', 'imap', 'pop', 'mx', 'ns1', 'ns2', 'dns',
         'ftp', 'sftp', 'cdn', 'static', 'assets', 'media', 'files', 'fitxers',
-        'blog', 'ajuda', 'suport', 'help', 'support', 'docs', 'estat', 'status',
+        'blog', 'ajuda', 'suport', 'help', 'support', 'docs', 'estat', 'status', 'guia', 'guide',
         'dev', 'test', 'proves', 'staging', 'demo', 'localhost', 'autodiscover',
     ];
 
@@ -39,6 +39,7 @@ final class Tenancy
      *   tenant     el web d'un client
      *   platform   la pàgina pública de la plataforma
      *   console    el panell de superadministració
+     *   guide      la guia d'ús (guia.<domini>)
      *   suspended  el web d'un client aturat
      *   unknown    un subdomini que no és de ningú
      *
@@ -70,6 +71,9 @@ final class Tenancy
         $slug = self::slug($host, $base);
         if (in_array($slug, (array) ($settings['console'] ?? ['admin']), true)) {
             return self::$current = ['mode' => 'console', 'slug' => $slug, 'host' => $host, 'dir' => '', 'domain' => $base];
+        }
+        if (in_array($slug, (array) ($settings['guide'] ?? ['guia']), true)) {
+            return self::$current = ['mode' => 'guide', 'slug' => $slug, 'host' => $host, 'dir' => '', 'domain' => $base];
         }
 
         $dir = self::dir($root, $slug);

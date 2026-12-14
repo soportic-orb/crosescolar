@@ -48,6 +48,12 @@ use Cros\Core\Icons;
           <button class="btn btn--ghost btn--sm" type="submit">No m'ha arribat: torneu-me'l a enviar</button>
         </form>
       <?php endif; ?>
+      <?php if (($guia = \Cros\Platform\Guide::url()) !== ''): ?>
+        <p class="field__hint" style="margin-top:1.2rem">
+          Mentrestant, a la <a href="<?= e($guia) ?>/crear-el-web" target="_blank" rel="noopener">guia d'ús</a>
+          hi ha com preparar-lo pas a pas, fins al dia de la cursa.
+        </p>
+      <?php endif; ?>
       <div class="flex" style="justify-content:center;margin-top:1.2rem">
         <a class="btn btn--ghost" href="<?= e(url('/')) ?>">Tornar a la portada</a>
       </div>

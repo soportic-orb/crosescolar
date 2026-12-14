@@ -308,6 +308,13 @@ class RegistrationsController extends Controller
             'tutor_email' => 'email|max:190',
         ], $data);
 
+        // Una inscripció nova sense categoria la rep segons l'any de naixement,
+        // com al formulari del web: el dia de la cursa, amb presses, oblidar-la
+        // deixaria el corredor fora de qualsevol classificació.
+        if ($id === 0 && $data['category_id'] === null && $data['birth_year'] !== null) {
+            $data['category_id'] = (int) (Registration::categoryForYear((int) $data['birth_year'], $data['gender'])['id'] ?? 0) ?: null;
+        }
+
         // El dorsal, si se'n posa un a mà, ha de ser un número lliure.
         $bib = $data['bib_number'];
         if ($bib !== null && $bib < 1) {

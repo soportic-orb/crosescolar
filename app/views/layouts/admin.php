@@ -46,6 +46,9 @@ $calPagar = $amagat && !empty($activacio['applies']) && empty($activacio['paid']
         <?php if ($respostes > 0): ?><span class="badge badge--green"><?= $respostes ?></span><?php endif; ?>
       </a>
     <?php endif; ?>
+    <?php if (\Cros\Core\Tenancy::isTenant() && ($guia = \Cros\Platform\Guide::url()) !== ''): ?>
+      <a class="nav-link" href="<?= e($guia) ?>" target="_blank" rel="noopener"><?= Icons::svg('file', 'icon', 18) ?> Guia d'ús</a>
+    <?php endif; ?>
 
     <div class="sidebar__section">Punt de recàrrega</div>
     <a class="nav-link<?= $isActive('/admin/comandes') ? ' is-active' : '' ?>" href="<?= e(url('/admin/comandes')) ?>">

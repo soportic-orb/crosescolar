@@ -1734,6 +1734,47 @@ try {
     check('També des d\'un altre domini i amb el camí sencer',
         str_contains($web('GET', '/admin/acces', [], 'esportweb.test')['headers'], 'Location: https://admin.crosescolar.test'));
 
+    echo "\n== La guia d'ús (guia.<domini>) ==\n";
+    $guia = $web('GET', '/', [], 'guia.crosescolar.test');
+    check('La guia respon al subdomini «guia»', $guia['status'] === 200 && str_contains($guia['body'], 'Guia d\'ús'), 'estat ' . $guia['status']);
+    check('Sense haver de ser cap web de client', !str_contains($guia['body'], 'Aquesta adreça no existeix'));
+    $capitols = array_keys(\Cros\Platform\Guide::chapters());
+    $malament = [];
+    foreach ($capitols as $capitol) {
+        $pagina = $web('GET', '/' . $capitol, [], 'guia.crosescolar.test');
+        if ($pagina['status'] !== 200 || preg_match('/Warning|Notice|Deprecated|Fatal error/', $pagina['body'])) {
+            $malament[] = $capitol . ' (' . $pagina['status'] . ')';
+        }
+    }
+    check('Tots els capítols (' . count($capitols) . ') s\'obren sense errors', $malament === [], implode(', ', $malament));
+    $captures = [];
+    foreach ($capitols as $capitol) {
+        preg_match_all('#assets/img/guia/([a-z0-9-]+\.webp)#', \Cros\Platform\Guide::body($capitol), $m);
+        foreach ($m[1] as $fitxer) {
+            if (!is_file($root . '/assets/img/guia/' . $fitxer)) {
+                $captures[] = $fitxer;
+            }
+        }
+    }
+    check('Totes les captures que s\'hi citen existeixen', $captures === [], implode(', ', $captures));
+    $capitol = $web('GET', '/arribades', [], 'guia.crosescolar.test');
+    check('Cada capítol porta l\'índex de la pàgina i el següent', str_contains($capitol['body'], 'En aquesta pàgina')
+        && str_contains($capitol['body'], 'rel="next"') && str_contains($capitol['body'], 'id="corregir-errors"'));
+    $cerca = json_decode($web('GET', '/cerca.json', [], 'guia.crosescolar.test')['body'], true);
+    check('La cerca té tot el text, per apartats', is_array($cerca) && count($cerca) > 60
+        && in_array('Corregir errors', array_column($cerca, 'title'), true), is_array($cerca) ? count($cerca) . ' apartats' : 'no és JSON');
+    $mapa = $web('GET', '/sitemap.xml', [], 'guia.crosescolar.test');
+    check('Té el seu mapa del web', $mapa['status'] === 200 && substr_count($mapa['body'], '<loc>') === count($capitols) + 1);
+    check('I el seu robots.txt', str_contains($web('GET', '/robots.txt', [], 'guia.crosescolar.test')['body'], 'Sitemap:'));
+    check('La guia sencera, per imprimir', str_contains($web('GET', '/sencera', [], 'guia.crosescolar.test')['body'], 'id="capitol-llistats"'));
+    check('Un capítol que no existeix dona 404', $web('GET', '/no-existeix', [], 'guia.crosescolar.test')['status'] === 404);
+    $altre = $web('GET', '/dorsals', [], 'guia.esportweb.test');
+    check('Des d\'un altre domini, porta a la del principal', $altre['status'] === 301
+        && str_contains($altre['headers'], 'guia.crosescolar.test/dorsals'));
+    check('Ningú no pot fer-se un web que es digui «guia»', \Cros\Platform\Instance::slugProblem('guia', null, $site) !== '');
+    check('El peu de la plataforma hi enllaça', str_contains($web('GET', '/', [], 'crosescolar.test')['body'], 'https://guia.crosescolar.test'));
+    check('I el menú del panell de cada web', str_contains($web('GET', '/admin', [], 'santjordi.crosescolar.test')['body'], 'https://guia.crosescolar.test'));
+
     echo "\n== Les webs públiques, per a cercadors i assistents d'IA ==\n";
     $ld = static function (string $html): array {
         // Tots els nodes de totes les dades estructurades de la pàgina.

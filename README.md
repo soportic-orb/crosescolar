@@ -91,6 +91,7 @@ Instruccions detallades (nginx, permisos, Stripe, correu): [`docs/instalacio.md`
 | [`docs/actualitzacions.md`](docs/actualitzacions.md) | Sistema OTA, paquets i còpies de seguretat |
 | [`docs/manual.md`](docs/manual.md) | Manual d'ús del panell per a l'AFA |
 | [`docs/pagaments.md`](docs/pagaments.md) | Els dos sistemes de cobrament i les passarel·les |
+| [`guia.esportweb.cat`](https://guia.esportweb.cat) | **Guia d'ús per als organitzadors** (la serveix la plataforma; els textos són a `app/views/guide/`) |
 | [`docs/cloudpanel.md`](docs/cloudpanel.md) | La plataforma en un servidor amb **CloudPanel**, i com **traslladar-la-hi** des del servidor d'ara |
 | [`docs/vps.md`](docs/vps.md) | Muntar la plataforma en un VPS, de zero, i **afegir-hi un domini nou** |
 | [`docs/cloudflare-dns.md`](docs/cloudflare-dns.md) | Passar el DNS a Cloudflare i tenir el comodí renovant-se sol |
